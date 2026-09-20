@@ -1,0 +1,5 @@
+.navbar { min-height: 64px; }
+.perfil { color: white; font-size: .8rem; margin-right: 1rem; }
+.navbar-brand { font-weight: 600; margin-right: 2rem; }
+.nav-link.active { font-weight: bold; text-decoration: underline; text-underline-offset: 6px; }
+@media(max-width: 991px) { .perfil { display: inline-block; margin: 1rem 1rem 1rem 0; } }

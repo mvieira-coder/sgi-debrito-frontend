@@ -1,0 +1,20 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/principal/clientes">SGI De Brito</a>
+    <button class="navbar-toggler" type="button" (click)="menu.toggle()" aria-label="Abrir menu"
+      [attr.aria-expanded]="!menu.collapsed" aria-controls="menuInterno">☰</button>
+    <div class="collapse navbar-collapse" id="menuInterno" mdbCollapse #menu="mdbCollapse">
+      <ul class="navbar-nav me-auto">
+        @if (loginService.papel === 'ADMIN') {
+          <li class="nav-item"><a class="nav-link" routerLink="/principal/funcionarios" routerLinkActive="active" ariaCurrentWhenActive="page">Funcionários</a></li>
+        }
+        <li class="nav-item"><a class="nav-link" routerLink="/principal/clientes" routerLinkActive="active" ariaCurrentWhenActive="page">Clientes</a></li>
+        @if (loginService.papel === 'ADMIN') {
+          <li class="nav-item"><a class="nav-link" routerLink="/principal/usuarios" routerLinkActive="active" ariaCurrentWhenActive="page">Usuários</a></li>
+        }
+      </ul>
+      <span class="perfil">{{ loginService.papel }}</span>
+      <button class="btn btn-outline-light btn-sm" (click)="sair()">Sair</button>
+    </div>
+  </div>
+</nav>

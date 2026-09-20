@@ -1,0 +1,45 @@
+<section class="card">
+  <div class="card-body">
+    <div class="cabecalho">
+      <h1>Clientes</h1>
+      <div class="acoes">
+        <button class="btn btn-outline-primary" mdbRipple (click)="findAll()" [disabled]="carregando || operando">Atualizar</button>
+        <button class="btn btn-primary" mdbRipple (click)="novo()" [disabled]="carregando || operando">Novo cliente</button>
+      </div>
+    </div>
+    @if (carregando) {
+      <p class="aviso" role="status">Carregando clientes...</p>
+    } @else if (erroLista) {
+      <p class="text-danger" role="alert">{{ erroLista }}</p>
+    } @else if (lista.length === 0) {
+      <p class="aviso">Nenhum registro cadastrado.</p>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-striped table-hover mb-0">
+          <thead><tr><th scope="col">ID</th><th scope="col">Nome</th><th scope="col">CPF</th><th scope="col">Telefone</th><th scope="col">E-mail</th><th scope="col" class="text-end">Ações</th></tr></thead>
+          <tbody>
+            @for (registro of lista; track registro.id) {
+              <tr><td>{{ registro.id }}</td><td>{{ registro.nome || '—' }}</td><td>{{ registro.cpf || '—' }}</td><td>{{ registro.telefone || '—' }}</td><td>{{ registro.email || '—' }}</td>
+                <td><div class="acoes">
+                  <button class="btn btn-secondary btn-sm" mdbRipple (click)="editar(registro)" [disabled]="operando">Editar</button>
+                  <button class="btn btn-danger btn-sm" mdbRipple (click)="excluir(registro)" [disabled]="operando">Excluir</button>
+                </div></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>
+
+<ng-template #modalDetalhe>
+  <div class="modal-header">
+    <h2 class="modal-title">{{ registroEdit.id ? 'Editar cliente' : 'Novo cliente' }}</h2>
+    <button type="button" class="btn-close" aria-label="Fechar" (click)="fecharModal()" [disabled]="salvando"></button>
+  </div>
+  <div class="modal-body">
+    <app-clientesdetails [registro]="registroEdit" (retorno)="retornoDetalhe($event)"
+      (cancelar)="fecharModal()" (salvandoChange)="salvando = $event" />
+  </div>
+</ng-template>

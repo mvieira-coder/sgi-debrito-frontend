@@ -1,0 +1,19 @@
+<main class="container login-container">
+  <section class="card login-card">
+    <div class="card-body">
+      <h1 class="text-center">SGI De Brito</h1>
+      <p class="text-center text-muted mt-2 mb-4">Sistema interno da autoescola</p>
+      <form #formulario="ngForm" (ngSubmit)="logar(formulario)" class="formulario">
+        <mdb-form-control>
+          <input mdbInput id="login" name="login" class="form-control" [(ngModel)]="usuario" required autocomplete="username" />
+          <label mdbLabel class="form-label" for="login">Usuário</label>
+        </mdb-form-control>
+        <mdb-form-control>
+          <input mdbInput id="senha" name="senha" type="password" class="form-control" [(ngModel)]="senha" required autocomplete="current-password" />
+          <label mdbLabel class="form-label" for="senha">Senha</label>
+        </mdb-form-control>
+        <button class="btn btn-primary" mdbRipple type="submit" [disabled]="formulario.invalid">Entrar</button>
+      </form>
+    </div>
+  </section>
+</main>

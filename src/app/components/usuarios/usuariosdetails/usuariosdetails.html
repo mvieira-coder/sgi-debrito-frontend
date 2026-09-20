@@ -1,0 +1,27 @@
+<form #formulario="ngForm" (ngSubmit)="salvar(formulario)" class="formulario">
+  <div>
+      <mdb-form-control>
+        <input mdbInput id="usuarios-login" name="login" type="text" class="form-control"
+          [(ngModel)]="registro.login" maxlength="255" #loginCampo="ngModel" [disabled]="salvando" />
+        <label mdbLabel class="form-label" for="usuarios-login">Login</label>
+      </mdb-form-control>
+    </div>
+  <div>
+      <mdb-form-control>
+        <input mdbInput id="usuarios-senha" name="senha" type="password" class="form-control"
+          [(ngModel)]="registro.senha" maxlength="255" #senhaCampo="ngModel" [disabled]="salvando" />
+        <label mdbLabel class="form-label" for="usuarios-senha">Senha</label>
+      </mdb-form-control>
+    </div>
+  <div>
+      <mdb-form-control>
+        <input mdbInput id="usuarios-papel" name="papel" type="text" class="form-control"
+          [(ngModel)]="registro.papel" maxlength="255" #papelCampo="ngModel" [disabled]="salvando" />
+        <label mdbLabel class="form-label" for="usuarios-papel">Papel</label>
+      </mdb-form-control>
+    </div>
+  <div class="acoes">
+    <button type="button" class="btn btn-outline-secondary" mdbRipple (click)="cancelar.emit()" [disabled]="salvando">Cancelar</button>
+    <button type="submit" class="btn btn-primary" mdbRipple [disabled]="salvando || formulario.invalid">{{ salvando ? 'Salvando...' : 'Salvar' }}</button>
+  </div>
+</form>
