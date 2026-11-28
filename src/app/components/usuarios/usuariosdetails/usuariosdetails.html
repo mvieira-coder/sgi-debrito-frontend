@@ -1,27 +1,79 @@
 <form #formulario="ngForm" (ngSubmit)="salvar(formulario)" class="formulario">
   <div>
-      <mdb-form-control>
-        <input mdbInput id="usuarios-login" name="login" type="text" class="form-control"
-          [(ngModel)]="registro.login" maxlength="255" #loginCampo="ngModel" [disabled]="salvando" />
-        <label mdbLabel class="form-label" for="usuarios-login">Login</label>
-      </mdb-form-control>
-    </div>
+    <label class="form-label" for="usuarios-nome">Nome</label
+    ><input
+      id="usuarios-nome"
+      name="nome"
+      type="text"
+      class="form-control"
+      [(ngModel)]="registro.nome"
+      required
+      maxlength="255"
+      [disabled]="salvando"
+    />
+  </div>
   <div>
-      <mdb-form-control>
-        <input mdbInput id="usuarios-senha" name="senha" type="password" class="form-control"
-          [(ngModel)]="registro.senha" maxlength="255" #senhaCampo="ngModel" [disabled]="salvando" />
-        <label mdbLabel class="form-label" for="usuarios-senha">Senha</label>
-      </mdb-form-control>
-    </div>
+    <label class="form-label" for="usuarios-login">E-mail de acesso</label
+    ><input
+      id="usuarios-login"
+      name="login"
+      type="email"
+      class="form-control"
+      [(ngModel)]="registro.login"
+      required
+      email
+      maxlength="255"
+      [disabled]="salvando"
+    />
+  </div>
   <div>
-      <mdb-form-control>
-        <input mdbInput id="usuarios-papel" name="papel" type="text" class="form-control"
-          [(ngModel)]="registro.papel" maxlength="255" #papelCampo="ngModel" [disabled]="salvando" />
-        <label mdbLabel class="form-label" for="usuarios-papel">Papel</label>
-      </mdb-form-control>
-    </div>
+    <label class="form-label" for="usuarios-senha">Senha (mínimo 8 caracteres)</label
+    ><input
+      id="usuarios-senha"
+      name="senha"
+      type="password"
+      class="form-control"
+      [(ngModel)]="registro.senha"
+      [required]="!registro.id"
+      minlength="8"
+      maxlength="72"
+      autocomplete="new-password"
+      [disabled]="salvando"
+    />
+  </div>
+  @if (registro.id) {
+  <small class="text-muted"
+    >Deixe a senha vazia para manter a atual. Alterações na conta encerram as sessões
+    anteriores.</small
+  >
+  }
+  <div>
+    <label class="form-label" for="usuarios-papel">Perfil</label
+    ><select
+      id="usuarios-papel"
+      name="papel"
+      class="form-select"
+      [(ngModel)]="registro.papel"
+      required
+      [disabled]="salvando"
+    >
+      <option value="ADMIN">ADMIN</option>
+      <option value="ATENDENTE">ATENDENTE</option>
+    </select>
+  </div>
+  @if (formulario.invalid && formulario.submitted) {
+  <p class="text-danger" role="alert">Confira os campos obrigatórios e seus formatos.</p>
+  }
   <div class="acoes">
-    <button type="button" class="btn btn-outline-secondary" mdbRipple (click)="cancelar.emit()" [disabled]="salvando">Cancelar</button>
-    <button type="submit" class="btn btn-primary" mdbRipple [disabled]="salvando || formulario.invalid">{{ salvando ? 'Salvando...' : 'Salvar' }}</button>
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      (click)="cancelar.emit()"
+      [disabled]="salvando"
+    >
+      Cancelar</button
+    ><button type="submit" class="btn btn-primary" [disabled]="salvando || formulario.invalid">
+      {{ salvando ? 'Salvando...' : 'Salvar' }}
+    </button>
   </div>
 </form>

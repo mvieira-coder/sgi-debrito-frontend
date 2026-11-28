@@ -8,9 +8,11 @@ import { Funcionariosdetails } from '../funcionariosdetails/funcionariosdetails'
 import Swal from 'sweetalert2';
 
 @Component({
-  selector: 'app-funcionarioslist', standalone: true,
+  selector: 'app-funcionarioslist',
+  standalone: true,
   imports: [MdbModalModule, MdbRippleModule, Funcionariosdetails],
-  templateUrl: './funcionarioslist.html', styleUrl: './funcionarioslist.scss'
+  templateUrl: './funcionarioslist.html',
+  styleUrl: './funcionarioslist.scss',
 })
 export class Funcionarioslist implements OnInit, OnDestroy {
   lista: Funcionario[] = [];
@@ -24,19 +26,26 @@ export class Funcionarioslist implements OnInit, OnDestroy {
   @ViewChild('modalDetalhe') modalDetalhe!: TemplateRef<unknown>;
   modalRef: MdbModalRef<unknown> | null = null;
 
-  ngOnInit(): void { this.findAll(); }
-  ngOnDestroy(): void { this.modalRef?.close(); }
+  ngOnInit(): void {
+    this.findAll();
+  }
+  ngOnDestroy(): void {
+    this.modalRef?.close();
+  }
 
   findAll(): void {
     this.carregando = true;
     this.erroLista = '';
     this.service.findAll().subscribe({
-      next: dados => { this.lista = dados; this.carregando = false; },
+      next: (dados) => {
+        this.lista = dados;
+        this.carregando = false;
+      },
       error: (erro: HttpErrorResponse) => {
         this.carregando = false;
         this.erroLista = 'Não foi possível carregar a lista. Tente novamente.';
         this.mostrarErro(erro);
-      }
+      },
     });
   }
 
@@ -49,23 +58,30 @@ export class Funcionarioslist implements OnInit, OnDestroy {
     if (registro.id == null || this.operando) return;
     this.operando = true;
     this.service.findById(registro.id).subscribe({
-      next: dados => {
+      next: (dados) => {
         this.registroEdit = Object.assign(new Funcionario(), dados);
         this.operando = false;
         this.abrirModal();
       },
-      error: (erro: HttpErrorResponse) => { this.operando = false; this.mostrarErro(erro); }
+      error: (erro: HttpErrorResponse) => {
+        this.operando = false;
+        this.mostrarErro(erro);
+      },
     });
   }
 
   private abrirModal(): void {
     this.salvando = false;
     this.modalRef = this.modalService.open(this.modalDetalhe, {
-      modalClass: 'modal-dialog-centered', ignoreBackdropClick: true, keyboard: false
+      modalClass: 'modal-dialog-centered',
+      ignoreBackdropClick: true,
+      keyboard: false,
     });
   }
 
-  fecharModal(): void { if (!this.salvando) this.modalRef?.close(); }
+  fecharModal(): void {
+    if (!this.salvando) this.modalRef?.close();
+  }
 
   retornoDetalhe(_registro: Funcionario): void {
     this.salvando = false;
@@ -78,28 +94,50 @@ export class Funcionarioslist implements OnInit, OnDestroy {
     const id = registro.id;
     this.operando = true;
     Swal.fire({
-      title: 'Excluir funcionário?',
-      text: 'O registro será removido definitivamente.',
-      icon: 'warning', showCancelButton: true,
-      confirmButtonText: 'Sim, excluir', cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#b42332'
-    }).then(resultado => {
-      if (!resultado.isConfirmed) { this.operando = false; return; }
+      title: 'Inativar instrutor?',
+      text: 'O registro será inativado. Seu histórico será mantido.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sim, inativar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#b42332',
+    }).then((resultado) => {
+      if (!resultado.isConfirmed) {
+        this.operando = false;
+        return;
+      }
       this.service.delete(id).subscribe({
         next: () => {
           this.operando = false;
           this.findAll();
-          void Swal.fire({ title: 'Excluído!', text: 'Registro excluído com sucesso.', icon: 'success', confirmButtonText: 'OK' });
+          void Swal.fire({
+            title: 'Inativado!',
+            text: 'Registro inativado com sucesso.',
+            icon: 'success',
+            confirmButtonText: 'OK',
+          });
         },
-        error: (erro: HttpErrorResponse) => { this.operando = false; this.mostrarErro(erro); }
+        error: (erro: HttpErrorResponse) => {
+          this.operando = false;
+          this.mostrarErro(erro);
+        },
       });
     });
   }
 
   private mostrarErro(erro: HttpErrorResponse): void {
-    const mensagem = erro.status === 0 ? 'Não foi possível conectar ao servidor. Confira se o backend está rodando na porta 8080.'
-      : erro.status === 404 ? 'Registro não encontrado. Atualize a listagem.'
-      : 'Não foi possível concluir a operação. Tente novamente.';
-    void Swal.fire({ title: 'Não foi possível concluir', text: mensagem, icon: 'error', confirmButtonText: 'OK' });
+    const mensagem =
+      erro.error?.mensagem ??
+      (erro.status === 0
+        ? 'Não foi possível conectar ao servidor. Confira se o backend está rodando na porta 8080.'
+        : erro.status === 404
+          ? 'Registro não encontrado. Atualize a listagem.'
+          : 'Não foi possível concluir a operação. Tente novamente.');
+    void Swal.fire({
+      title: 'Não foi possível concluir',
+      text: mensagem,
+      icon: 'error',
+      confirmButtonText: 'OK',
+    });
   }
 }

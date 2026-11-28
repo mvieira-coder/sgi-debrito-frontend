@@ -1,0 +1,189 @@
+<section class="card mb-4">
+  <div class="card-body">
+    <div class="cabecalho">
+      <h1>Controle de caixa</h1>
+      <div>
+        Saldo realizado:
+        <strong>{{ saldo === null ? 'Indisponível' : (saldo | currency:'BRL') }}</strong>
+      </div>
+    </div>
+    <form #formulario="ngForm" (ngSubmit)="salvar(formulario)" class="row g-3">
+      <div class="col-md-6">
+        <label for="caixa-descricao" class="form-label">Descrição</label
+        ><input
+          id="caixa-descricao"
+          name="descricao"
+          class="form-control"
+          [(ngModel)]="novaTransacao.descricao"
+          required
+          maxlength="255"
+          [disabled]="operando"
+        />
+      </div>
+      <div class="col-md-3">
+        <label for="caixa-valor" class="form-label">Valor (R$)</label
+        ><input
+          id="caixa-valor"
+          name="valor"
+          type="number"
+          min="0.01"
+          step="0.01"
+          max="9999999999.99"
+          class="form-control"
+          [(ngModel)]="novaTransacao.valor"
+          required
+          [disabled]="operando"
+        />
+      </div>
+      <div class="col-md-3">
+        <label for="caixa-tipo" class="form-label">Tipo</label
+        ><select
+          id="caixa-tipo"
+          name="tipo"
+          class="form-select"
+          [(ngModel)]="novaTransacao.tipo"
+          required
+          [disabled]="operando"
+        >
+          <option value="ENTRADA">Entrada</option>
+          <option value="SAIDA">Saída</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label for="caixa-data" class="form-label">Data (vazia usa hoje)</label
+        ><input
+          id="caixa-data"
+          name="data"
+          type="date"
+          class="form-control"
+          [(ngModel)]="novaTransacao.data"
+          [disabled]="operando"
+        />
+      </div>
+      <div class="col-md-3">
+        <label for="caixa-vencimento" class="form-label">Vencimento (opcional)</label
+        ><input
+          id="caixa-vencimento"
+          name="vencimento"
+          type="date"
+          class="form-control"
+          [(ngModel)]="novaTransacao.vencimento"
+          [disabled]="operando"
+        />
+      </div>
+      <div class="col-md-3">
+        <label for="caixa-cliente" class="form-label">Aluno (opcional)</label
+        ><select
+          id="caixa-cliente"
+          name="cliente"
+          class="form-select"
+          [(ngModel)]="clienteIdSelecionado"
+          [disabled]="operando"
+        >
+          <option [ngValue]="null">Nenhum</option>
+          @for (c of clientes; track c.id) {
+          <option [ngValue]="c.id">{{ c.nome }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label for="caixa-funcionario" class="form-label">Funcionário (opcional)</label
+        ><select
+          id="caixa-funcionario"
+          name="funcionario"
+          class="form-select"
+          [(ngModel)]="funcionarioIdSelecionado"
+          [disabled]="operando"
+        >
+          <option [ngValue]="null">Nenhum</option>
+          @for (f of funcionarios; track f.id) {
+          <option [ngValue]="f.id">{{ f.nome }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-12">
+        <input
+          id="caixa-pago"
+          name="pago"
+          type="checkbox"
+          class="form-check-input me-2"
+          [(ngModel)]="novaTransacao.pago"
+          [disabled]="operando"
+        /><label for="caixa-pago">Já recebido/pago (entra no saldo realizado)</label>
+      </div>
+      <div class="col-12 text-end">
+        <button
+          class="btn btn-primary"
+          [disabled]="operando || formulario.invalid || carregando || !!erro"
+        >
+          {{ operando ? 'Aguarde...' : 'Lançar no caixa' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+<section class="card">
+  <div class="card-body">
+    <div class="cabecalho">
+      <h2>Movimentações</h2>
+      <button
+        class="btn btn-outline-primary"
+        (click)="carregarDados()"
+        [disabled]="carregando || operando"
+      >
+        Atualizar
+      </button>
+    </div>
+    @if (carregando) {
+    <p role="status">Carregando...</p>
+    } @else if (erro) {
+    <p role="alert" class="text-danger">{{ erro }}</p>
+    } @else if (!lista.length) {
+    <p>Nenhuma movimentação cadastrada.</p>
+    } @else {
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Descrição</th>
+            <th>Vínculos</th>
+            <th>Tipo</th>
+            <th>Valor</th>
+            <th>Situação</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of lista; track t.id) {
+          <tr>
+            <td>{{ t.data | date:'dd/MM/yyyy' }}</td>
+            <td>
+              {{ t.descricao }} @if (t.vencimento) {
+              <small class="d-block">Vence {{ t.vencimento | date:'dd/MM/yyyy' }}</small> }
+            </td>
+            <td>{{ t.cliente?.nome }} {{ t.funcionario?.nome }}</td>
+            <td>{{ t.tipo }}</td>
+            <td>{{ t.valor | currency:'BRL' }}</td>
+            <td>{{ t.pago ? 'Realizado' : 'Pendente' }}</td>
+            <td>
+              <div class="acoes">
+                @if (!t.pago) {
+                <button class="btn btn-secondary btn-sm" (click)="pagar(t)" [disabled]="operando">
+                  Registrar pagamento
+                </button>
+                } @if (!t.matricula) {
+                <button class="btn btn-danger btn-sm" (click)="excluir(t)" [disabled]="operando">
+                  Excluir
+                </button>
+                } @else { <span class="text-muted">Matrícula #{{ t.matricula.id }}</span> }
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+</section>

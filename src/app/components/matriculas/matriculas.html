@@ -1,0 +1,140 @@
+<section class="card mb-4">
+  <div class="card-body">
+    <h1 class="mb-3">Matrículas</h1>
+    <p>A matrícula credita as aulas do pacote e registra a receita no caixa.</p>
+    <form #formulario="ngForm" (ngSubmit)="salvar(formulario)" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="matricula-aluno">Aluno</label
+        ><select
+          id="matricula-aluno"
+          name="clienteId"
+          [(ngModel)]="nova.clienteId"
+          (ngModelChange)="selecionarAluno()"
+          required
+          class="form-select"
+          [disabled]="salvando"
+        >
+          <option [ngValue]="null">Selecione</option>
+          @for (a of alunos; track a.id) {
+          <option [ngValue]="a.id">{{ a.nome }} — saldo: {{ a.saldoAulas }} aulas</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="matricula-categoria">Categoria</label
+        ><select
+          id="matricula-categoria"
+          name="categoria"
+          [(ngModel)]="nova.categoria"
+          required
+          class="form-select"
+          [disabled]="salvando"
+        >
+          <option>A</option>
+          <option>B</option>
+          <option>AB</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="matricula-pacote">Pacote</label
+        ><input
+          id="matricula-pacote"
+          name="pacote"
+          [(ngModel)]="nova.pacote"
+          required
+          maxlength="255"
+          class="form-control"
+          [disabled]="salvando"
+        />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="matricula-carga">Carga horária</label
+        ><input
+          id="matricula-carga"
+          name="cargaHoraria"
+          type="number"
+          [(ngModel)]="nova.cargaHoraria"
+          required
+          min="1"
+          max="1000"
+          step="1"
+          class="form-control"
+          [disabled]="salvando"
+        />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="matricula-valor">Valor (R$)</label
+        ><input
+          id="matricula-valor"
+          name="valor"
+          type="number"
+          [(ngModel)]="nova.valor"
+          required
+          min="0.01"
+          max="9999999999.99"
+          step="0.01"
+          class="form-control"
+          [disabled]="salvando"
+        />
+      </div>
+      <div class="col-12 text-end">
+        <button
+          class="btn btn-primary"
+          [disabled]="salvando || formulario.invalid || carregando || !!erro"
+        >
+          {{ salvando ? 'Registrando...' : 'Registrar matrícula' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+<section class="card">
+  <div class="card-body">
+    <div class="cabecalho">
+      <h2>Histórico de matrículas</h2>
+      <button
+        class="btn btn-outline-primary"
+        (click)="carregar()"
+        [disabled]="carregando || salvando"
+      >
+        Atualizar
+      </button>
+    </div>
+    @if (carregando) {
+    <p role="status">Carregando...</p>
+    } @else if (erro) {
+    <p class="text-danger" role="alert">{{ erro }}</p>
+    } @else if (!lista.length) {
+    <p>Nenhuma matrícula registrada.</p>
+    } @else {
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Aluno</th>
+            <th>Data</th>
+            <th>Categoria</th>
+            <th>Pacote</th>
+            <th>Aulas</th>
+            <th>Valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of lista; track m.id) {
+          <tr>
+            <td>{{ m.id }}</td>
+            <td>{{ m.cliente.nome }}</td>
+            <td>{{ m.data | date:'dd/MM/yyyy' }}</td>
+            <td>{{ m.categoria }}</td>
+            <td>{{ m.pacote }}</td>
+            <td>{{ m.cargaHoraria }}</td>
+            <td>{{ m.valor | currency:'BRL' }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+</section>
