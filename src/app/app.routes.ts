@@ -6,6 +6,7 @@ import { Principal } from './components/layout/principal/principal';
 import { Funcionarioslist } from './components/funcionarios/funcionarioslist/funcionarioslist';
 import { Clienteslist } from './components/clientes/clienteslist/clienteslist';
 import { Usuarioslist } from './components/usuarios/usuarioslist/usuarioslist';
+import { Transacoeslist } from './components/transacoes/transacoeslist';
 
 // Verificação simples da navegação mockada. Não protege os endpoints do backend.
 const acessoSimulado: CanActivateChildFn = rota => {
@@ -27,7 +28,8 @@ export const routes: Routes = [
       { path: '', redirectTo: 'clientes', pathMatch: 'full' },
       { path: 'funcionarios', component: Funcionarioslist },
       { path: 'clientes', component: Clienteslist },
-      { path: 'usuarios', component: Usuarioslist }
+      { path: 'usuarios', component: Usuarioslist },
+      { path: 'caixa', component: Transacoeslist }
     ]
   },
   { path: '**', redirectTo: 'login' }
