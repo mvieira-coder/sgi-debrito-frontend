@@ -1,122 +1,189 @@
 <section class="card mb-4">
   <div class="card-body">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h1 class="mb-0">Controle de Caixa</h1>
-      <div class="text-end">
-        <small class="text-muted d-block">Saldo Atual em Caixa</small>
-        <h3 class="mb-0" [ngClass]="saldo >= 0 ? 'text-success' : 'text-danger'">
-          {{ saldo | currency:'BRL':'symbol':'1.2-2' }}
-        </h3>
+    <div class="cabecalho">
+      <h1>Controle de caixa</h1>
+      <div>
+        Saldo realizado:
+        <strong>{{ saldo === null ? 'Indisponível' : (saldo | currency:'BRL') }}</strong>
       </div>
     </div>
-
-    <form (ngSubmit)="salvar()" class="row g-3 align-items-end">
-      <div class="col-md-4">
-        <label class="form-label">Descrição</label>
-        <input type="text" class="form-control" name="descricao" [(ngModel)]="novaTransacao.descricao"
-          placeholder="Ex: Matrícula CNH AB" required />
+    <form #formulario="ngForm" (ngSubmit)="salvar(formulario)" class="row g-3">
+      <div class="col-md-6">
+        <label for="caixa-descricao" class="form-label">Descrição</label
+        ><input
+          id="caixa-descricao"
+          name="descricao"
+          class="form-control"
+          [(ngModel)]="novaTransacao.descricao"
+          required
+          maxlength="255"
+          [disabled]="operando"
+        />
       </div>
-      <div class="col-md-2">
-        <label class="form-label">Valor (R$)</label>
-        <input type="number" step="0.01" class="form-control" name="valor" [(ngModel)]="novaTransacao.valor"
-          placeholder="0,00" required />
+      <div class="col-md-3">
+        <label for="caixa-valor" class="form-label">Valor (R$)</label
+        ><input
+          id="caixa-valor"
+          name="valor"
+          type="number"
+          min="0.01"
+          step="0.01"
+          max="9999999999.99"
+          class="form-control"
+          [(ngModel)]="novaTransacao.valor"
+          required
+          [disabled]="operando"
+        />
       </div>
-      <div class="col-md-2">
-        <label class="form-label">Tipo</label>
-        <select class="form-select" name="tipo" [(ngModel)]="novaTransacao.tipo">
-          <option value="ENTRADA">Entrada (+)</option>
-          <option value="SAIDA">Saída (-)</option>
+      <div class="col-md-3">
+        <label for="caixa-tipo" class="form-label">Tipo</label
+        ><select
+          id="caixa-tipo"
+          name="tipo"
+          class="form-select"
+          [(ngModel)]="novaTransacao.tipo"
+          required
+          [disabled]="operando"
+        >
+          <option value="ENTRADA">Entrada</option>
+          <option value="SAIDA">Saída</option>
         </select>
       </div>
-      <div class="col-md-2">
-        <label class="form-label">Cliente (Opcional)</label>
-        <select class="form-select" name="cliente" [(ngModel)]="clienteIdSelecionado">
+      <div class="col-md-3">
+        <label for="caixa-data" class="form-label">Data (vazia usa hoje)</label
+        ><input
+          id="caixa-data"
+          name="data"
+          type="date"
+          class="form-control"
+          [(ngModel)]="novaTransacao.data"
+          [disabled]="operando"
+        />
+      </div>
+      <div class="col-md-3">
+        <label for="caixa-vencimento" class="form-label">Vencimento (opcional)</label
+        ><input
+          id="caixa-vencimento"
+          name="vencimento"
+          type="date"
+          class="form-control"
+          [(ngModel)]="novaTransacao.vencimento"
+          [disabled]="operando"
+        />
+      </div>
+      <div class="col-md-3">
+        <label for="caixa-cliente" class="form-label">Aluno (opcional)</label
+        ><select
+          id="caixa-cliente"
+          name="cliente"
+          class="form-select"
+          [(ngModel)]="clienteIdSelecionado"
+          [disabled]="operando"
+        >
           <option [ngValue]="null">Nenhum</option>
           @for (c of clientes; track c.id) {
-            <option [ngValue]="c.id">{{ c.nome }}</option>
+          <option [ngValue]="c.id">{{ c.nome }}</option>
           }
         </select>
       </div>
-      <div class="col-md-2">
-        <label class="form-label">Funcionário (Opcional)</label>
-        <select class="form-select" name="funcionario" [(ngModel)]="funcionarioIdSelecionado">
+      <div class="col-md-3">
+        <label for="caixa-funcionario" class="form-label">Funcionário (opcional)</label
+        ><select
+          id="caixa-funcionario"
+          name="funcionario"
+          class="form-select"
+          [(ngModel)]="funcionarioIdSelecionado"
+          [disabled]="operando"
+        >
           <option [ngValue]="null">Nenhum</option>
           @for (f of funcionarios; track f.id) {
-            <option [ngValue]="f.id">{{ f.nome }}</option>
+          <option [ngValue]="f.id">{{ f.nome }}</option>
           }
         </select>
       </div>
-      <div class="col-12 d-flex justify-content-end">
-        <button type="submit" class="btn btn-primary" mdbRipple [disabled]="operando">
-          Lançar no Caixa
+      <div class="col-12">
+        <input
+          id="caixa-pago"
+          name="pago"
+          type="checkbox"
+          class="form-check-input me-2"
+          [(ngModel)]="novaTransacao.pago"
+          [disabled]="operando"
+        /><label for="caixa-pago">Já recebido/pago (entra no saldo realizado)</label>
+      </div>
+      <div class="col-12 text-end">
+        <button
+          class="btn btn-primary"
+          [disabled]="operando || formulario.invalid || carregando || !!erro"
+        >
+          {{ operando ? 'Aguarde...' : 'Lançar no caixa' }}
         </button>
       </div>
     </form>
   </div>
 </section>
-
 <section class="card">
   <div class="card-body">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h2 class="h5 mb-0">Histórico de Movimentações</h2>
-      <button class="btn btn-outline-primary btn-sm" mdbRipple (click)="carregarDados()" [disabled]="carregando">
+    <div class="cabecalho">
+      <h2>Movimentações</h2>
+      <button
+        class="btn btn-outline-primary"
+        (click)="carregarDados()"
+        [disabled]="carregando || operando"
+      >
         Atualizar
       </button>
     </div>
-
     @if (carregando) {
-      <p>Carregando movimentações...</p>
-    } @else if (lista.length === 0) {
-      <p class="text-muted mb-0">Nenhuma movimentação registrada no caixa ainda.</p>
+    <p role="status">Carregando...</p>
+    } @else if (erro) {
+    <p role="alert" class="text-danger">{{ erro }}</p>
+    } @else if (!lista.length) {
+    <p>Nenhuma movimentação cadastrada.</p>
     } @else {
-      <div class="table-responsive">
-        <table class="table table-striped table-hover mb-0">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Data</th>
-              <th>Descrição</th>
-              <th>Vínculo</th>
-              <th>Tipo</th>
-              <th>Valor</th>
-              <th class="text-end">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (registro of lista; track registro.id) {
-              <tr>
-                <td>{{ registro.id }}</td>
-                <td>{{ registro.data | date:'dd/MM/yyyy' }}</td>
-                <td>{{ registro.descricao }}</td>
-                <td>
-                  @if (registro.cliente) {
-                    <span class="badge bg-info text-dark me-1">Aluno: {{ registro.cliente.nome }}</span>
-                  }
-                  @if (registro.funcionario) {
-                    <span class="badge bg-secondary">Func.: {{ registro.funcionario.nome }}</span>
-                  }
-                  @if (!registro.cliente && !registro.funcionario) {
-                    <span class="text-muted">—</span>
-                  }
-                </td>
-                <td>
-                  <span class="badge" [ngClass]="registro.tipo === 'ENTRADA' ? 'bg-success' : 'bg-danger'">
-                    {{ registro.tipo }}
-                  </span>
-                </td>
-                <td [ngClass]="registro.tipo === 'ENTRADA' ? 'text-success fw-bold' : 'text-danger fw-bold'">
-                  {{ registro.tipo === 'SAIDA' ? '-' : '+' }} {{ registro.valor | currency:'BRL':'symbol':'1.2-2' }}
-                </td>
-                <td class="text-end">
-                  <button class="btn btn-danger btn-sm" mdbRipple (click)="excluir(registro)" [disabled]="operando">
-                    Excluir
-                  </button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Descrição</th>
+            <th>Vínculos</th>
+            <th>Tipo</th>
+            <th>Valor</th>
+            <th>Situação</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of lista; track t.id) {
+          <tr>
+            <td>{{ t.data | date:'dd/MM/yyyy' }}</td>
+            <td>
+              {{ t.descricao }} @if (t.vencimento) {
+              <small class="d-block">Vence {{ t.vencimento | date:'dd/MM/yyyy' }}</small> }
+            </td>
+            <td>{{ t.cliente?.nome }} {{ t.funcionario?.nome }}</td>
+            <td>{{ t.tipo }}</td>
+            <td>{{ t.valor | currency:'BRL' }}</td>
+            <td>{{ t.pago ? 'Realizado' : 'Pendente' }}</td>
+            <td>
+              <div class="acoes">
+                @if (!t.pago) {
+                <button class="btn btn-secondary btn-sm" (click)="pagar(t)" [disabled]="operando">
+                  Registrar pagamento
+                </button>
+                } @if (!t.matricula) {
+                <button class="btn btn-danger btn-sm" (click)="excluir(t)" [disabled]="operando">
+                  Excluir
+                </button>
+                } @else { <span class="text-muted">Matrícula #{{ t.matricula.id }}</span> }
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
     }
   </div>
 </section>

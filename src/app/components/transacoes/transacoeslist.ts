@@ -1,8 +1,8 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { MdbRippleModule } from 'mdb-angular-ui-kit/ripple';
+import { forkJoin } from 'rxjs';
 import { Transacao } from '../../models/transacao';
 import { Cliente } from '../../models/cliente';
 import { Funcionario } from '../../models/funcionario';
@@ -10,104 +10,116 @@ import { TransacaoService } from '../../services/transacao.service';
 import { ClienteService } from '../../services/cliente.service';
 import { FuncionarioService } from '../../services/funcionario.service';
 import Swal from 'sweetalert2';
-
 @Component({
   selector: 'app-transacoeslist',
   standalone: true,
-  imports: [CommonModule, FormsModule, MdbRippleModule],
-  templateUrl: './transacoeslist.html'
+  imports: [CommonModule, FormsModule],
+  templateUrl: './transacoeslist.html',
 })
 export class Transacoeslist implements OnInit {
   lista: Transacao[] = [];
   clientes: Cliente[] = [];
   funcionarios: Funcionario[] = [];
-  saldo = 0;
+  saldo: number | null = null;
   novaTransacao = new Transacao();
   clienteIdSelecionado: number | null = null;
   funcionarioIdSelecionado: number | null = null;
   carregando = false;
   operando = false;
-
+  erro = '';
   private service = inject(TransacaoService);
   private clienteService = inject(ClienteService);
   private funcionarioService = inject(FuncionarioService);
-
   ngOnInit(): void {
     this.carregarDados();
-    this.carregarVinculos();
   }
-
-  carregarVinculos(): void {
-    this.clienteService.findAll().subscribe({
-      next: dados => (this.clientes = dados),
-      error: () => (this.clientes = [])
-    });
-
-    this.funcionarioService.findAll().subscribe({
-      next: dados => (this.funcionarios = dados),
-      error: () => (this.funcionarios = [])
-    });
-  }
-
   carregarDados(): void {
     this.carregando = true;
-    this.service.findAll().subscribe({
-      next: dados => {
-        this.lista = dados;
+    this.erro = '';
+    this.saldo = null;
+    forkJoin({
+      lista: this.service.findAll(),
+      saldo: this.service.consultarSaldo(),
+      clientes: this.clienteService.findAll(),
+      funcionarios: this.funcionarioService.findAll(),
+    }).subscribe({
+      next: (dados) => {
+        this.lista = dados.lista;
+        this.saldo = dados.saldo;
+        this.clientes = dados.clientes.filter((c) => c.ativo);
+        this.funcionarios = dados.funcionarios.filter((f) => f.ativo);
         this.carregando = false;
       },
-      error: (erro: HttpErrorResponse) => {
+      error: (e: HttpErrorResponse) => {
         this.carregando = false;
-        this.mostrarErro(erro);
-      }
-    });
-
-    this.service.consultarSaldo().subscribe({
-      next: valor => (this.saldo = valor ?? 0),
-      error: () => (this.saldo = 0)
+        this.erro = e.error?.mensagem ?? 'Não foi possível carregar o caixa. Tente novamente.';
+      },
     });
   }
-
-  salvar(): void {
-    if (!this.novaTransacao.descricao.trim() || !this.novaTransacao.valor || this.novaTransacao.valor <= 0) {
-      void Swal.fire('Atenção', 'Informe uma descrição e um valor maior que zero.', 'warning');
+  salvar(formulario: NgForm): void {
+    if (
+      this.operando ||
+      formulario.invalid ||
+      !this.novaTransacao.descricao.trim() ||
+      !this.novaTransacao.valor ||
+      this.novaTransacao.valor <= 0
+    )
       return;
-    }
-
-    this.novaTransacao.cliente = this.clienteIdSelecionado ? ({ id: this.clienteIdSelecionado } as Cliente) : null;
-    this.novaTransacao.funcionario = this.funcionarioIdSelecionado ? ({ id: this.funcionarioIdSelecionado } as Funcionario) : null;
-
     this.operando = true;
-    this.service.save(this.novaTransacao).subscribe({
+    const t = this.novaTransacao;
+    this.service
+      .save({
+        descricao: t.descricao,
+        valor: t.valor!,
+        tipo: t.tipo,
+        data: t.data || null,
+        vencimento: t.vencimento || null,
+        pago: t.pago,
+        clienteId: this.clienteIdSelecionado,
+        funcionarioId: this.funcionarioIdSelecionado,
+      })
+      .subscribe({
+        next: () => {
+          this.operando = false;
+          this.novaTransacao = new Transacao();
+          this.clienteIdSelecionado = null;
+          this.funcionarioIdSelecionado = null;
+          formulario.resetForm(this.novaTransacao);
+          this.carregarDados();
+          void Swal.fire('Salvo', 'Movimentação registrada.', 'success');
+        },
+        error: (e: HttpErrorResponse) => {
+          this.operando = false;
+          this.mostrarErro(e);
+        },
+      });
+  }
+  pagar(registro: Transacao): void {
+    if (!registro.id || this.operando) return;
+    this.operando = true;
+    this.service.pagar(registro.id).subscribe({
       next: () => {
         this.operando = false;
-        this.novaTransacao = new Transacao();
-        this.clienteIdSelecionado = null;
-        this.funcionarioIdSelecionado = null;
         this.carregarDados();
-        void Swal.fire('Sucesso!', 'Movimentação registrada no caixa.', 'success');
       },
-      error: (erro: HttpErrorResponse) => {
+      error: (e) => {
         this.operando = false;
-        this.mostrarErro(erro);
-      }
+        this.mostrarErro(e);
+      },
     });
   }
-
   excluir(registro: Transacao): void {
-    if (registro.id == null || this.operando) return;
+    if (!registro.id || this.operando || registro.matricula) return;
     const id = registro.id;
     this.operando = true;
-
-    Swal.fire({
+    void Swal.fire({
       title: 'Excluir movimentação?',
-      text: 'O saldo do caixa será recalculado automaticamente.',
+      text: 'O saldo será recalculado.',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Sim, excluir',
       cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#b42332'
-    }).then(resultado => {
+    }).then((resultado) => {
       if (!resultado.isConfirmed) {
         this.operando = false;
         return;
@@ -116,20 +128,19 @@ export class Transacoeslist implements OnInit {
         next: () => {
           this.operando = false;
           this.carregarDados();
-          void Swal.fire('Excluído!', 'Movimentação removida com sucesso.', 'success');
         },
-        error: (erro: HttpErrorResponse) => {
+        error: (e) => {
           this.operando = false;
-          this.mostrarErro(erro);
-        }
+          this.mostrarErro(e);
+        },
       });
     });
   }
-
-  private mostrarErro(erro: HttpErrorResponse): void {
-    const mensagem = erro.status === 0
-      ? 'Não foi possível conectar ao servidor. Confira se o backend está rodando na porta 8080.'
-      : 'Não foi possível concluir a operação. Tente novamente.';
-    void Swal.fire('Erro', mensagem, 'error');
+  private mostrarErro(e: HttpErrorResponse): void {
+    void Swal.fire({
+      title: 'Não foi possível concluir',
+      text: e.error?.mensagem ?? 'Confira a conexão e tente novamente.',
+      icon: 'error',
+    });
   }
 }

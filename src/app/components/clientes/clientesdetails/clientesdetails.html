@@ -1,37 +1,98 @@
 <form #formulario="ngForm" (ngSubmit)="salvar(formulario)" class="formulario">
   <div>
-      <mdb-form-control>
-        <input mdbInput id="clientes-nome" name="nome" type="text" class="form-control"
-          [(ngModel)]="registro.nome" maxlength="255" #nomeCampo="ngModel" [disabled]="salvando" />
-        <label mdbLabel class="form-label" for="clientes-nome">Nome</label>
-      </mdb-form-control>
-    </div>
+    <label class="form-label" for="clientes-nome">Nome</label
+    ><input
+      id="clientes-nome"
+      name="nome"
+      type="text"
+      class="form-control"
+      [(ngModel)]="registro.nome"
+      required
+      maxlength="255"
+      [disabled]="salvando"
+    />
+  </div>
   <div>
-      <mdb-form-control>
-        <input mdbInput id="clientes-cpf" name="cpf" type="text" class="form-control"
-          [(ngModel)]="registro.cpf" maxlength="255" #cpfCampo="ngModel" [disabled]="salvando" />
-        <label mdbLabel class="form-label" for="clientes-cpf">CPF</label>
-      </mdb-form-control>
-    </div>
+    <label class="form-label" for="clientes-cpf">CPF (11 dígitos)</label
+    ><input
+      id="clientes-cpf"
+      name="cpf"
+      type="text"
+      class="form-control"
+      [(ngModel)]="registro.cpf"
+      required
+      pattern="[0-9]{11}"
+      maxlength="11"
+      inputmode="numeric"
+      [disabled]="salvando"
+    />
+  </div>
   <div>
-      <mdb-form-control>
-        <input mdbInput id="clientes-telefone" name="telefone" type="text" class="form-control"
-          [(ngModel)]="registro.telefone" maxlength="255" #telefoneCampo="ngModel" [disabled]="salvando" />
-        <label mdbLabel class="form-label" for="clientes-telefone">Telefone</label>
-      </mdb-form-control>
-    </div>
+    <label class="form-label" for="clientes-telefone">Telefone</label
+    ><input
+      id="clientes-telefone"
+      name="telefone"
+      type="text"
+      class="form-control"
+      [(ngModel)]="registro.telefone"
+      required
+      maxlength="255"
+      [disabled]="salvando"
+    />
+  </div>
   <div>
-      <mdb-form-control>
-        <input mdbInput id="clientes-email" name="email" type="email" class="form-control"
-          [(ngModel)]="registro.email" maxlength="255" email #emailCampo="ngModel" [disabled]="salvando" />
-        <label mdbLabel class="form-label" for="clientes-email">E-mail</label>
-      </mdb-form-control>
-      @if (emailCampo.invalid && (emailCampo.touched || formulario.submitted)) {
-        <small class="text-danger">Informe um e-mail válido.</small>
-      }
-    </div>
+    <label class="form-label" for="clientes-email">E-mail</label
+    ><input
+      id="clientes-email"
+      name="email"
+      type="email"
+      class="form-control"
+      [(ngModel)]="registro.email"
+      email
+      maxlength="255"
+      [disabled]="salvando"
+    />
+  </div>
+  <div>
+    <label class="form-label" for="clientes-nascimento">Nascimento</label
+    ><input
+      id="clientes-nascimento"
+      name="nascimento"
+      type="date"
+      class="form-control"
+      [(ngModel)]="registro.nascimento"
+      required
+      [disabled]="salvando"
+    />
+  </div>
+  <div>
+    <label class="form-label" for="clientes-categoria">Categoria</label
+    ><select
+      id="clientes-categoria"
+      name="categoria"
+      class="form-select"
+      [(ngModel)]="registro.categoria"
+      required
+      [disabled]="salvando"
+    >
+      <option value="A">A</option>
+      <option value="B">B</option>
+      <option value="AB">AB</option>
+    </select>
+  </div>
+  @if (formulario.invalid && formulario.submitted) {
+  <p class="text-danger" role="alert">Confira os campos obrigatórios e seus formatos.</p>
+  }
   <div class="acoes">
-    <button type="button" class="btn btn-outline-secondary" mdbRipple (click)="cancelar.emit()" [disabled]="salvando">Cancelar</button>
-    <button type="submit" class="btn btn-primary" mdbRipple [disabled]="salvando || formulario.invalid">{{ salvando ? 'Salvando...' : 'Salvar' }}</button>
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      (click)="cancelar.emit()"
+      [disabled]="salvando"
+    >
+      Cancelar</button
+    ><button type="submit" class="btn btn-primary" [disabled]="salvando || formulario.invalid">
+      {{ salvando ? 'Salvando...' : 'Salvar' }}
+    </button>
   </div>
 </form>

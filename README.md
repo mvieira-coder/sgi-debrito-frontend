@@ -1,65 +1,34 @@
-# SGI-Debrito - Frontend
+# SIGA-Drive — Frontend
 
-Frontend do Sistema de Gestão Interna da Autoescola Debrito, desenvolvido em Angular 19 e integrado ao backend em Spring Boot.
+**Demandante:** Autoescola Debrito.
 
-## Funcionalidades
+**Integrantes:** Matheus Vieira e Jonas Vittor.
 
-- CRUD de Funcionários
-- CRUD de Clientes
-- CRUD de Usuários
-- Login mockado
-- Perfil ADMIN com acesso aos três módulos
-- Perfil ATENDENTE com acesso somente a Clientes
-- Cadastro e edição em modais
-- Feedback visual com SweetAlert2
+## Problema e solução
+
+A autoescola precisa centralizar o controle de alunos, instrutores, veículos e finanças. Esta interface permite acessar os cadastros, as matrículas e o caixa do sistema.
+
+## Tecnologias
+
+Angular 19.2.25, TypeScript 5.8.3, MDB Angular 8.0.0, Node.js 22.19.0 e npm 10.9.3.
 
 ## Como executar
 
-Instale as dependências:
+1. Instale Node.js 22 com npm.
+2. Configure o banco e inicie a API seguindo o [README do backend](https://github.com/mvieira-coder/sgi-debrito-backend#readme).
+3. Na pasta do frontend, execute no PowerShell:
 
-```bash
-npm install
+```powershell
+npm.cmd ci
+npm.cmd start
 ```
 
-Inicie o projeto:
+Acesse **`http://localhost:4200`** e mantenha o terminal aberto. Entre com **`admin@prototipo.local`** e a senha escolhida na configuração do backend.
 
-```bash
-npm start
-```
+A API deve estar em **`http://localhost:8080`**, endereço configurado em [`public/config.js`](public/config.js).
 
-Acesse:
+## Evidências de funcionamento
 
-`http://localhost:4200`
-
-O backend deve estar rodando em:
-
-`http://localhost:8080`
-
-## Contas de teste
-
-### ADMIN
-
-Login: `admin`  
-Senha: `admin123`
-
-### ATENDENTE
-
-Login: `atendente`  
-Senha: `atendente123`
-
-## Endpoints utilizados
-
-- `/funcionarios`
-- `/clientes`
-- `/usuarios`
-
-## Tecnologias utilizadas
-
-- Angular 19
-- TypeScript
-- HTML
-- SCSS
-- MDB Angular
-- SweetAlert2
-- HttpClient
-- RxJS
+- [Cadastro de alunos](docs/evidencias/alunos.png).
+- [Matrícula](docs/evidencias/matriculas.png).
+- [Caixa](docs/evidencias/caixa.png).

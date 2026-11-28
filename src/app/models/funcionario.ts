@@ -1,9 +1,12 @@
 export class Funcionario {
   id?: number;
-  nome: string | null = '';
-  cpf: string | null = '';
-  telefone: string | null = '';
-  email: string | null = '';
-  cargo: string | null = '';
-  categoriaCnh: string | null = '';
+  nome = '';
+  cpf = '';
+  telefone = '';
+  email = '';
+  cargo = 'Instrutor';
+  categoriaCnh = 'B';
+  numeroCnh = '';
+  validadeCnh = '';
+  ativo = true;
 }

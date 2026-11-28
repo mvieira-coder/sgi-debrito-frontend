@@ -1,46 +1,49 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, tap } from 'rxjs';
-
+import { Router } from '@angular/router';
+import { Observable, finalize, tap } from 'rxjs';
+import { Usuario } from '../models/usuario';
+import { API_URL } from './api';
+interface Sessao {
+  token: string;
+  usuario: Usuario;
+}
 @Injectable({ providedIn: 'root' })
 export class LoginService {
   private http = inject(HttpClient);
-  private API = 'http://localhost:8080/api/login';
-
+  private router = inject(Router);
+  usuario: Usuario | null = null;
   get papel(): string | null {
-    const papel = sessionStorage.getItem('sgi-papel');
-    return papel === 'ADMIN' || papel === 'ATENDENTE' ? papel : null;
+    return this.usuario?.papel ?? null;
   }
-
-  logar(login: string, senha: string): Observable<string> {
+  logar(login: string, senha: string): Observable<Sessao> {
     return this.http
-      .post(this.API, { username: login, password: senha }, { responseType: 'text' })
+      .post<Sessao>(API_URL + '/api/login', { username: login.trim(), password: senha })
       .pipe(
-        tap((token: string) => {
-          localStorage.setItem('token', token);
-          const papelExtraido = this.extrairPapelDoToken(token);
-          sessionStorage.setItem('sgi-papel', papelExtraido);
-        })
+        tap((sessao) => {
+          sessionStorage.setItem('sgi-token', sessao.token);
+          this.usuario = sessao.usuario;
+        }),
       );
   }
-
-  getToken(): string | null {
-    return localStorage.getItem('token');
+  conferirSessao(): Observable<Usuario> {
+    return this.http
+      .get<Usuario>(API_URL + '/api/sessao')
+      .pipe(tap((usuario) => (this.usuario = usuario)));
   }
-
+  limparSessao(): void {
+    sessionStorage.removeItem('sgi-token');
+    this.usuario = null;
+  }
   sair(): void {
-    localStorage.removeItem('token');
-    sessionStorage.removeItem('sgi-papel');
-  }
-
- private extrairPapelDoToken(token: string): string {
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      const bruto = JSON.stringify(payload).toUpperCase();
-      if (bruto.includes('ATENDENTE')) return 'ATENDENTE';
-      return 'ADMIN';
-    } catch {
-      return 'ADMIN';
-    }
+    this.http
+      .post<void>(API_URL + '/api/logout', {})
+      .pipe(
+        finalize(() => {
+          this.limparSessao();
+          void this.router.navigate(['/login']);
+        }),
+      )
+      .subscribe({ error: () => {} });
   }
 }

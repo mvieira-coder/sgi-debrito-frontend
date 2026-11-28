@@ -1,0 +1,42 @@
+<section class="card">
+  <div class="card-body">
+    <div class="cabecalho">
+      <h1>Alertas administrativos</h1>
+      <button class="btn btn-outline-primary" (click)="carregar()" [disabled]="carregando">
+        Atualizar
+      </button>
+    </div>
+    <p class="text-muted">
+      Aniversariantes de hoje, CNHs e contas vencidas ou a vencer nos próximos 30 dias. Registros
+      sem data não geram alertas.
+    </p>
+    @if (carregando) {
+    <p role="status">Carregando...</p>
+    } @else if (erro) {
+    <p role="alert" class="text-danger">{{ erro }}</p>
+    } @else if (!lista.length) {
+    <p>Nenhum alerta no momento.</p>
+    } @else {
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Tipo</th>
+            <th>Descrição</th>
+            <th>Data</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of lista; track $index) {
+          <tr>
+            <td>{{ a.tipo }}</td>
+            <td>{{ a.descricao }}</td>
+            <td>{{ a.data | date:'dd/MM/yyyy' }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+</section>
